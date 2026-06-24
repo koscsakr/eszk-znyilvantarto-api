@@ -1,0 +1,450 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Eszköznyilvántartó REST API",
+        "description": "Szerződések és eszközök nyilvántartására szolgáló backend tesztfeladat API dokumentációja.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080/api",
+            "description": "Helyi fejlesztői API környezet"
+        }
+    ],
+    "paths": {
+        "/contracts": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Szerződések listájának lekérése (Eszközök nélkül)",
+                "operationId": "ee3d11bd377d704f11055900ae0bca16",
+                "responses": {
+                    "200": {
+                        "description": "Sikeres lekérdezés"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Új szerződés létrehozása",
+                "operationId": "16cfc7a89e05bcca267234e620042864",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "contract_number",
+                                    "title",
+                                    "client_name",
+                                    "signed_at"
+                                ],
+                                "properties": {
+                                    "contract_number": {
+                                        "type": "string",
+                                        "example": "CON-2026-0001"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Irodai Eszköz Bérlet"
+                                    },
+                                    "client_name": {
+                                        "type": "string",
+                                        "example": "Teszt Kft."
+                                    },
+                                    "signed_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-06-23"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Sikeresen létrehozva"
+                    },
+                    "422": {
+                        "description": "Validációs hiba"
+                    }
+                }
+            }
+        },
+        "/contracts/{id}": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Egy konkrét szerződés részletei (Eszközökkel és gyári számokkal együtt!)",
+                "operationId": "2990869f671e5b63fbfa2cf8b45f2285",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sikeres lekérdezés"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Szerződés módosítása",
+                "operationId": "1d767ca0c46f87837f340068e27a09bd",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "contract_number": {
+                                        "type": "string",
+                                        "example": "CON-2026-0001-MOD"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Módosított Eszköz Bérlet"
+                                    },
+                                    "client_name": {
+                                        "type": "string",
+                                        "example": "Teszt Kft."
+                                    },
+                                    "signed_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-06-23"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sikeresen módosítva"
+                    },
+                    "422": {
+                        "description": "Validációs hiba"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Szerződés törlése",
+                "operationId": "bf69910b4114b959761bfabf6e0fede8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Sikeresen törölve"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            }
+        },
+        "/contracts/{contract}/devices": {
+            "post": {
+                "tags": [
+                    "Contract Relations"
+                ],
+                "summary": "Konkrét eszköz hozzáadása egy szerződéshez egyedi gyári számmal",
+                "operationId": "bfd0b5afd2ca7c86c6eab10b681c8ee0",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "A szerződés ID-ja",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "device_type_id",
+                                    "serial_number"
+                                ],
+                                "properties": {
+                                    "device_type_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "serial_number": {
+                                        "type": "string",
+                                        "example": "DELL-SN-2026-XYZ"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sikeres hozzáadás, visszaadja a frissített szerződést"
+                    },
+                    "422": {
+                        "description": "Validációs hiba (pl. már létező gyári szám)"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Contract Relations"
+                ],
+                "summary": "Eszköz levétele a szerződésről gyári szám alapján",
+                "operationId": "dac0238175ad5c81934bca4be7fee4f6",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "A szerződés ID-ja",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "serial_number"
+                                ],
+                                "properties": {
+                                    "serial_number": {
+                                        "type": "string",
+                                        "example": "DELL-SN-2026-XYZ"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sikeres eltávolítás"
+                    },
+                    "422": {
+                        "description": "Validációs hiba (nem létező gyári szám)"
+                    }
+                }
+            }
+        },
+        "/devices": {
+            "post": {
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Új eszköztípus létrehozása",
+                "operationId": "9d01317b4fe1de5a519bb806262051d5",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "brand",
+                                    "model",
+                                    "type_name"
+                                ],
+                                "properties": {
+                                    "brand": {
+                                        "type": "string",
+                                        "example": "Dell"
+                                    },
+                                    "model": {
+                                        "type": "string",
+                                        "example": "Latitude 5540"
+                                    },
+                                    "type_name": {
+                                        "type": "string",
+                                        "example": "Dell Latitude Laptop"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Sikeresen létrehozva"
+                    },
+                    "422": {
+                        "description": "Validációs hiba"
+                    }
+                }
+            }
+        },
+        "/devices/{id}": {
+            "get": {
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Egy konkrét eszköztípus részletei",
+                "operationId": "553a1e22a89e55484f08b1e2eaf81141",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sikeres lekérdezés"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Eszköztípus módosítása",
+                "operationId": "2aeb14965cb426c4a3f33a672edd0c02",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "brand": {
+                                        "type": "string",
+                                        "example": "HP"
+                                    },
+                                    "model": {
+                                        "type": "string",
+                                        "example": "ProBook 450"
+                                    },
+                                    "type_name": {
+                                        "type": "string",
+                                        "example": "HP Üzleti Laptop"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sikeresen módosítva"
+                    },
+                    "422": {
+                        "description": "Validációs hiba"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Devices"
+                ],
+                "summary": "Eszköztípus törlése",
+                "operationId": "155ee31e0d1cba4ff4e0dc65559a67db",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Sikeresen törölve (No Content)"
+                    },
+                    "404": {
+                        "description": "Nem található"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Contracts",
+            "description": "Contracts"
+        },
+        {
+            "name": "Contract Relations",
+            "description": "Contract Relations"
+        },
+        {
+            "name": "Devices",
+            "description": "Devices"
+        }
+    ]
+}
